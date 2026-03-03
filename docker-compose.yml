@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    container_name: parcial_postgres
+    environment:
+      POSTGRES_DB: parcialdb
+      POSTGRES_USER: parcialuser
+      POSTGRES_PASSWORD: parcialpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ./backend/ParcialAPI
+      dockerfile: Dockerfile
+    container_name: parcial_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=parcialdb;Username=parcialuser;Password=parcialpass"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
